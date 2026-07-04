@@ -1,0 +1,123 @@
+<table class="fixed" border="0">
+    <col width="1000px" /><col width="500px" />
+    <tr><td>
+        <h2>ESP32 File Server</h2>
+    </td><td>
+        <table border="0">
+            <tr>
+                <td>
+                    <label for="newfile">Upload a file</label>
+                </td>
+                <td colspan="2">
+                    <input id="newfile1" type="file" onchange="setpath1()" style="width:100%;">
+                </td>
+                <td colspan="2">
+                    <input id="newfile2" type="file" onchange="setpath2()" style="width:100%;">
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <label for="filepath1">Set path on server</label>
+                </td>
+                <td>
+                    <h4>Firmware 1</h4>
+                    <input id="filepath1" type="text" style="width:100%;">
+                </td>
+                <td>
+                    <button id="upload_fw1" type="button" onclick="upload_fw1()">Upload</button>
+                    <button onclick="window.location='/download/firmware1'">Download</button>
+                    <p id="fw1_info">Checking...</p>
+                </td>
+                <td>
+                    <h4>Firmware 2</h4>
+                    <input id="filepath2" type="text" style="width:100%;">
+                </td>
+                <td>
+                    <button id="upload_fw2" type="button" onclick="upload_fw2()">Upload</button>
+                    <button onclick="window.location='/download/firmware2'">Download</button>                    
+                    <p id="fw2_info">Checking...</p>
+                </td>
+            </tr>
+        </table>
+    </td></tr>
+</table>
+<script>
+function setpath1()
+{
+    document.getElementById("filepath1").value =
+        document.getElementById("newfile1").files[0].name;
+}
+
+function setpath2()
+{
+    document.getElementById("filepath2").value =
+        document.getElementById("newfile2").files[0].name;
+}
+
+function upload_fw1() {
+    upload_file("/upload/firmware1", "newfile1", "filepath1");
+}
+
+function upload_fw2() {
+    upload_file("/upload/firmware2", "newfile2", "filepath2");
+}
+
+function upload_file(upload_path, file_id, path_id) {
+    var filePath = document.getElementById(path_id).value;
+    // var upload_path = "/upload";
+    var fileInput = document.getElementById(file_id).files;
+
+    /* Max size of an individual file. Make sure this
+     * value is same as that set in file_server.c */
+    var MAX_FILE_SIZE = 200*1024;
+    var MAX_FILE_SIZE_STR = "200KB";
+
+    if (fileInput.length == 0) {
+        alert("No file selected!");
+    } else if (filePath.length == 0) {
+        alert("File path on server is not set!");
+    } else if (filePath.indexOf(' ') >= 0) {
+        alert("File path on server cannot have spaces!");
+    } else if (filePath[filePath.length-1] == '/') {
+        alert("File name not specified after path!");
+    } else if (fileInput[0].size > 200*1024) {
+        alert("File size must be less than 200KB!");
+    } else {
+        // document.getElementById("newfile").disabled = true;
+        // document.getElementById("filepath").disabled = true;
+        // document.getElementById("upload_fw1").disabled = true;
+        // document.getElementById("upload_fw2").disabled = true;
+
+        var file = fileInput[0];
+        var xhttp = new XMLHttpRequest();
+        xhttp.onreadystatechange = function() {
+            if (xhttp.readyState == 4) {
+                if (xhttp.status == 200) {
+                    alert("Upload successful!");
+
+                    document.getElementById("newfile").value = "";
+                    document.getElementById("filepath").value = "";
+                } else if (xhttp.status == 0) {
+                    alert("Server closed the connection abruptly!");
+                    location.reload()
+                } else {
+                    alert(xhttp.status + " Error!\n" + xhttp.responseText);
+                    location.reload()
+                }
+            }
+        };
+        xhttp.open("POST", upload_path, true);
+        xhttp.send(file);
+    }
+}
+fetch("/status")
+.then(response => response.json())
+.then(data => {
+
+    document.getElementById("fw1_info").innerText =
+        "Firmware1.bin : " + data.fw1 + " bytes";
+
+    document.getElementById("fw2_info").innerText =
+        "Firmware2.bin : " + data.fw2 + " bytes";
+});
+</script>
