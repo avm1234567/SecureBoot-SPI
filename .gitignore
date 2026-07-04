@@ -1,0 +1,15 @@
+# ESP-IDF
+build/
+managed_components/
+
+# IDE
+.vscode/
+.clangd
+
+# ESP-IDF generated
+sdkconfig.old
+dependencies.lock
+
+# OS
+.DS_Store
+Thumbs.db
