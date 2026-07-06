@@ -302,8 +302,8 @@ ESP_LOGI(TAG,"GPIO configured successfully");
 
 wifi_config_t wifi_config = {
     .sta = {
-        .ssid = "Vaishali",
-        .password = "1122archit",
+        .ssid = "SSID",
+        .password = "PASSWORD",
     },
 };
 
